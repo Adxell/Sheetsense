@@ -1,0 +1,30 @@
+services:
+  backend:
+    build: ./backend
+    container_name: sheetsense-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - exports_data:/app/exports
+    environment:
+      - JWT_SECRET=${JWT_SECRET:-sheetsense-secret-change-me-in-production}
+      - TOKEN_EXPIRE_HOURS=${TOKEN_EXPIRE_HOURS:-24}
+      - CORS_ORIGINS=http://localhost:80,http://localhost:5173,http://localhost:3000
+      - EXPORTS_DIR=/app/exports
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  frontend:
+    build: ./frontend
+    container_name: sheetsense-frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  exports_data:
+    driver: local
